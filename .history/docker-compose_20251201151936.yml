@@ -1,0 +1,30 @@
+services:
+  visa_api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: visa_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlruns:/app/mlruns
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MLFLOW_TRACKING_URI=file:/app/mlruns
+
+  visa_streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit   # 👈 must be INSIDE build:
+    container_name: visa_streamlit
+    depends_on:
+      - visa_api
+    ports:
+      - "8501:8501"   # for local; change to "80:8501" on EC2 if you want root URL
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    environment:
+      - API_BASE_URL=http://visa_api:8000

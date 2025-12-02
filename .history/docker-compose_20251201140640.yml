@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  visa_api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: visa_api
+    ports:
+      - "8000:8000"
+    # share data/models/mlruns with the container
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlruns:/app/mlruns
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  visa_streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: visa_streamlit
+    depends_on:
+      - visa_api
+    ports:
+      - "8501:8501"
+    # Streamlit only needs read-only access
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    environment:
+      # IMPORTANT: inside Docker, Streamlit talks to API by service name, not localhost
+      - API_BASE_URL=http://visa_api:8000

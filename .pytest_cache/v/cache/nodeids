@@ -1,0 +1,10 @@
+[
+  "tests/e2e/test_mini_training_pipeline.py::test_end_to_end_small_pipeline",
+  "tests/integration/test_build_features_small.py::test_card_features_parquet",
+  "tests/integration/test_build_features_small.py::test_customer_features_parquet",
+  "tests/integration/test_build_features_small.py::test_merchant_features_parquet",
+  "tests/integration/test_build_features_small.py::test_transaction_fraud_scores_parquet",
+  "tests/unit/test_predict.py::test_predict_card_risk_runs",
+  "tests/unit/test_predict.py::test_predict_customer_segment_runs",
+  "tests/unit/test_predict.py::test_predict_fraud_runs"
+]

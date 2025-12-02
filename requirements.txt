@@ -1,0 +1,56 @@
+# =======================================
+# Core Dependencies
+# =======================================
+numpy==1.26.4
+pandas==2.2.2
+scipy==1.13.1
+joblib==1.4.2
+tqdm==4.66.4
+python-dotenv==1.0.1
+PyYAML==6.0.2
+
+# =======================================
+# Machine Learning & Modeling
+# =======================================
+scikit-learn==1.4.2          # KMeans, PCA, LR, RF, IsolationForest
+xgboost==2.0.3               # Main classifier/regressor
+lightgbm==4.3.0              # Optional boosting model
+optuna==3.6.1                # Hyperparameter tuning
+mlflow==2.14.1               # Experiment tracking + model registry
+
+# =======================================
+# Deep Learning (LSTM / GRU)
+# =======================================
+torch==2.2.2                 # For LSTM, GRU, sequence models
+
+# =======================================
+# Time-Series Forecasting
+# =======================================
+statsmodels==0.14.2          # ARIMA / SARIMA
+prophet==1.1.5               # Trend + seasonality forecasting
+
+# =======================================
+# Monitoring & Drift Detection
+# =======================================
+evidently==0.4.31            # Data drift + model drift reports
+
+# =======================================
+# Visualization & EDA
+# =======================================
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# =======================================
+# Notebooks
+# =======================================
+jupyterlab==4.2.0
+ipykernel==6.29.4
+
+# =======================================
+# Testing & Code Quality
+# =======================================
+pytest==8.2.0
+pytest-cov==5.0.0
+black==24.4.2
+isort==5.13.2
+mypy==1.10.0

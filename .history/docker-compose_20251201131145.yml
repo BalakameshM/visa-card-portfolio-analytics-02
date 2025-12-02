@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: visa_api
+    ports:
+      - "8000:8000"
+    networks:
+      - visa_net
+    environment:
+      - PYTHONUNBUFFERED=1
+      - SERVICE_NAME=visa_api
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    container_name: visa_streamlit
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    networks:
+      - visa_net
+    environment:
+      - API_URL=http://api:8000   # <-- Streamlit calls FastAPI internally using this URL
+
+networks:
+  visa_net:
+    driver: bridge

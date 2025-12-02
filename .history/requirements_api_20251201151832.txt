@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+
+pandas
+numpy
+scikit-learn
+joblib
+pyarrow
+
+mlflow
+
+# if your code uses them directly for preprocessing:
+matplotlib
+seaborn

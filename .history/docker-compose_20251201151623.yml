@@ -1,0 +1,32 @@
+services:
+  visa_api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: visa_api
+    ports:
+      - "8000:8000"          # FastAPI exposed on EC2_IP:8000
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./mlruns:/app/mlruns
+    environment:
+      - PYTHONUNBUFFERED=1
+      # if your code uses MLFLOW_TRACKING_URI explicitly, you can also set:
+      # - MLFLOW_TRACKING_URI=file:/app/mlruns
+
+  visa_streamlit:
+    build:
+      context: .
+    dockerfile: Dockerfile.streamlit
+    container_name: visa_streamlit
+    depends_on:
+      - visa_api
+    ports:
+      - "80:8501"            # Streamlit on EC2_IP (port 80 → 8501 inside)
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+    environment:
+      # IMPORTANT: inside Docker network, call API by service name, not localhost
+      - API_BASE_URL=http://visa_api:8000

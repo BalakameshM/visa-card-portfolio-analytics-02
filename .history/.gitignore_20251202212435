@@ -1,0 +1,45 @@
+# Virtual envs
+.venv/
+env/
+ENV/
+
+# Data (we don't want raw or processed in Git)
+data/raw/
+data/processed/
+data/tmp/
+data/intermediate/
+
+# Models & ML artifacts
+models/
+mlruns/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Builds / logs
+build/
+dist/
+*.egg-info/
+logs/
+*.log
+
+# Streamlit cache
+.streamlit/
+
+# AWS config
+.aws/
+
+# Docker tarballs
+docker/*.tar
+
+# ECS generated
+taskdef.json

@@ -1,0 +1,42 @@
+# Ignore Git
+.git
+.gitignore
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual envs
+venv/
+.venv/
+env/
+ENV/
+
+# macOS / Windows files
+.DS_Store
+Thumbs.db
+
+# Blacklist large folders
+data/
+logs/
+notebooks/
+tests/
+tmp/
+output/
+models/*.pkl
+models/*.joblib
+
+# Unneeded files
+*.log
+
+# VSCode / IntelliJ
+.vscode/
+.idea/
+
+# Docker files outputs
+*.tar
+
+# AWS credentials (never copy into Docker)
+.aws/
