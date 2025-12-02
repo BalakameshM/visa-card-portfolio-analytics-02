@@ -2,11 +2,11 @@ name: Deploy to ECS
 
 on:
   push:
-    branches: [ main ]  # or master / your main branch
+    branches: [ "main" ]
 
 env:
   AWS_REGION: ${{ secrets.AWS_REGION }}
-  ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+  ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}   # e.g. 195937844014.dkr.ecr.ap-south-1.amazonaws.com
   API_REPO: visa-api
   STREAMLIT_REPO: visa-streamlit
   ECS_CLUSTER: ${{ secrets.ECS_CLUSTER }}
@@ -45,22 +45,20 @@ jobs:
           docker build -f Dockerfile.streamlit -t $STREAMLIT_IMAGE .
           docker push $STREAMLIT_IMAGE
 
-      # Render new task definition with updated API image
       - name: Render task definition (API)
         id: render-api
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: ecs-task-def.json
-          container-name: visa-api          # <- MUST match container name in ECS task def
+          container-name: visa-api          # must match container name in ECS task def
           image: ${{ env.API_IMAGE }}
 
-      # Render again to update Streamlit container image
       - name: Render task definition (Streamlit)
         id: render-streamlit
         uses: aws-actions/amazon-ecs-render-task-definition@v1
         with:
           task-definition: ${{ steps.render-api.outputs.task-definition }}
-          container-name: visa-streamlit    # <- MUST match container name in ECS task def
+          container-name: visa-streamlit    # must match container name in ECS task def
           image: ${{ env.STREAMLIT_IMAGE }}
 
       - name: Deploy new task definition to ECS
