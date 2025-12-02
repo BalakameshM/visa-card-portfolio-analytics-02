@@ -1,0 +1,72 @@
+name: Deploy to ECS
+
+on:
+  push:
+    branches: [ main ]  # or master / your main branch
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  ECR_REGISTRY: ${{ secrets.ECR_REGISTRY }}
+  API_REPO: visa-api
+  STREAMLIT_REPO: visa-streamlit
+  ECS_CLUSTER: ${{ secrets.ECS_CLUSTER }}
+  ECS_SERVICE: ${{ secrets.ECS_SERVICE }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push API image
+        run: |
+          API_IMAGE=${ECR_REGISTRY}/${API_REPO}:${GITHUB_SHA}
+          echo "API_IMAGE=$API_IMAGE" >> $GITHUB_ENV
+          docker build -f Dockerfile.api -t $API_IMAGE .
+          docker push $API_IMAGE
+
+      - name: Build & push Streamlit image
+        run: |
+          STREAMLIT_IMAGE=${ECR_REGISTRY}/${STREAMLIT_REPO}:${GITHUB_SHA}
+          echo "STREAMLIT_IMAGE=$STREAMLIT_IMAGE" >> $GITHUB_ENV
+          docker build -f Dockerfile.streamlit -t $STREAMLIT_IMAGE .
+          docker push $STREAMLIT_IMAGE
+
+      # Render new task definition with updated API image
+      - name: Render task definition (API)
+        id: render-api
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ecs-task-def.json
+          container-name: visa-api          # <- MUST match container name in ECS task def
+          image: ${{ env.API_IMAGE }}
+
+      # Render again to update Streamlit container image
+      - name: Render task definition (Streamlit)
+        id: render-streamlit
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ steps.render-api.outputs.task-definition }}
+          container-name: visa-streamlit    # <- MUST match container name in ECS task def
+          image: ${{ env.STREAMLIT_IMAGE }}
+
+      - name: Deploy new task definition to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.render-streamlit.outputs.task-definition }}
+          service: ${{ env.ECS_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
