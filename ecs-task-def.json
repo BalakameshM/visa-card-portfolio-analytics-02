@@ -1,131 +1,84 @@
 {
-    "compatibilities": [
-        "EC2",
-        "FARGATE",
-        "MANAGED_INSTANCES"
-    ],
-    "containerDefinitions": [
+  "family": "visa-portfolio-task",
+  "networkMode": "awsvpc",
+  "executionRoleArn": "arn:aws:iam::195937844014:role/ecsTaskExecution_Role",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "1024",
+  "memory": "3072",
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "containerDefinitions": [
+    {
+      "name": "visa-api",
+      "image": "195937844014.dkr.ecr.ap-south-1.amazonaws.com/visa-api:latest",
+      "essential": true,
+      "cpu": 0,
+      "portMappings": [
         {
-            "cpu": 0,
-            "environment": [],
-            "environmentFiles": [],
-            "essential": true,
-            "image": "195937844014.dkr.ecr.ap-south-1.amazonaws.com/visa-api:latest",
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-group": "/ecs/visa-portfolio-task",
-                    "awslogs-create-group": "true",
-                    "awslogs-region": "ap-south-1",
-                    "awslogs-stream-prefix": "ecs"
-                },
-                "secretOptions": []
-            },
-            "mountPoints": [],
-            "name": "visa-api",
-            "portMappings": [
-                {
-                    "appProtocol": "http",
-                    "containerPort": 8000,
-                    "hostPort": 8000,
-                    "name": "visa-api-8000-tcp",
-                    "protocol": "tcp"
-                }
-            ],
-            "restartPolicy": {
-                "enabled": true
-            },
-            "systemControls": [],
-            "ulimits": [],
-            "volumesFrom": []
-        },
-        {
-            "cpu": 0,
-            "environment": [
-                {
-                    "name": "API_BASE_URL",
-                    "value": "http://visa_api:8000"
-                }
-            ],
-            "environmentFiles": [],
-            "essential": false,
-            "image": "195937844014.dkr.ecr.ap-south-1.amazonaws.com/visa-streamlit:v2",
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-group": "/ecs/visa-portfolio-task",
-                    "awslogs-create-group": "true",
-                    "awslogs-region": "ap-south-1",
-                    "awslogs-stream-prefix": "ecs"
-                },
-                "secretOptions": []
-            },
-            "mountPoints": [],
-            "name": "visa-streamlit",
-            "portMappings": [
-                {
-                    "appProtocol": "http",
-                    "containerPort": 8501,
-                    "hostPort": 8501,
-                    "name": "visa-streamlit-8501-tcp",
-                    "protocol": "tcp"
-                }
-            ],
-            "restartPolicy": {
-                "enabled": true
-            },
-            "systemControls": [],
-            "volumesFrom": []
+          "appProtocol": "http",
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "name": "visa-api-8000-tcp",
+          "protocol": "tcp"
         }
-    ],
-    "cpu": "1024",
-    "enableFaultInjection": false,
-    "executionRoleArn": "arn:aws:iam::195937844014:role/ecsTaskExecution_Role",
-    "family": "visa-portfolio-task",
-    "memory": "3072",
-    "networkMode": "awsvpc",
-    "placementConstraints": [],
-    "registeredAt": "2025-12-02T09:29:10.183Z",
-    "registeredBy": "arn:aws:iam::195937844014:user/ecs-deploy-user",
-    "requiresAttributes": [
-        {
-            "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+      ],
+      "environment": [],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "systemControls": [],
+      "ulimits": [],
+      "volumesFrom": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/visa-portfolio-task",
+          "awslogs-create-group": "true",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
         },
-        {
-            "name": "ecs.capability.execution-role-awslogs"
-        },
-        {
-            "name": "com.amazonaws.ecs.capability.ecr-auth"
-        },
-        {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
-        },
-        {
-            "name": "ecs.capability.container-restart-policy"
-        },
-        {
-            "name": "ecs.capability.execution-role-ecr-pull"
-        },
-        {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
-        },
-        {
-            "name": "ecs.capability.task-eni"
-        },
-        {
-            "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
-        }
-    ],
-    "requiresCompatibilities": [
-        "FARGATE"
-    ],
-    "revision": 3,
-    "runtimePlatform": {
-        "cpuArchitecture": "X86_64",
-        "operatingSystemFamily": "LINUX"
+        "secretOptions": []
+      }
     },
-    "status": "ACTIVE",
-    "taskDefinitionArn": "arn:aws:ecs:ap-south-1:195937844014:task-definition/visa-portfolio-task:3",
-    "volumes": [],
-    "tags": []
+    {
+      "name": "visa-streamlit",
+      "image": "195937844014.dkr.ecr.ap-south-1.amazonaws.com/visa-streamlit:latest",
+      "essential": false,
+      "cpu": 0,
+      "portMappings": [
+        {
+          "appProtocol": "http",
+          "containerPort": 8501,
+          "hostPort": 8501,
+          "name": "visa-streamlit-8501-tcp",
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "API_BASE_URL",
+          "value": "http://visa_api:8000"
+        }
+      ],
+      "environmentFiles": [],
+      "mountPoints": [],
+      "systemControls": [],
+      "ulimits": [],
+      "volumesFrom": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/visa-portfolio-task",
+          "awslogs-create-group": "true",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        },
+        "secretOptions": []
+      }
+    }
+  ],
+  "volumes": []
 }
